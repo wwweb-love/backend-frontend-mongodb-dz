@@ -1,28 +1,29 @@
 import { useState } from "react";
 import styled from "styled-components";
 
-const TestPageContainer = ({ className, test, pageNumber, setInputCheckIndex }) => {
+const TestPageContainer = ({ className, test, pageNumber, inputCheckIndex, setInputCheckIndex }) => {
 
     const [inputCheck, setInputCheck] = useState(false) 
 
-    const testItem = test[pageNumber]
-    const pageNumberAll = test.length
+    const testItem = test.test[pageNumber - 1]
+
+    const pageNumberAll = test.test.length
 
     const onChangeInput = (e, index) => {
         setInputCheck(!inputCheck)
 
-        setInputCheckIndex(index + 1)
+        setInputCheckIndex(index)
     }
 
 
     return (
         <div className={className}>
             <div className="info-pages-number">{pageNumber} / {pageNumberAll}</div>
-            <div className="quetions-title-test-item">{testItem.question}</div>
+            <div className="quetions-title-test-item">{testItem.title_question}</div>
 
             <ul className="list-answer-test">
-                {testItem.answer_options.map((el, index) => <div key={index} className="list-answer-test-item">
-                    <input onChange={(e) => onChangeInput(e, index)} value={inputCheck} className="inp-checkbox" type="checkbox"></input>
+                {testItem.list_answer.map((el, index) => <div key={index} className="list-answer-test-item">
+                    <input onChange={(e) => onChangeInput(e, index)} checked={index == inputCheckIndex ? true : false} className="inp-checkbox" type="checkbox"></input>
                     <li>{el}</li>
                 </div>)}
             </ul>

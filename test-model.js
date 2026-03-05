@@ -1,11 +1,7 @@
 const mongoose = require("mongoose");
 
 const TestSchema = mongoose.Schema({
-    question: {
-        type: String,
-        required: true
-    },
-    answer_options: {
+    test: {
         type: Array,
         required: true
     }

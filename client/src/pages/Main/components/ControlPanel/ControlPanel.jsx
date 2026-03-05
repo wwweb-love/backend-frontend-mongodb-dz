@@ -1,29 +1,33 @@
 import styled from "styled-components"
 import { Button } from "../../../../components"
-import {useNavigate} from "react-router-dom"
 import { useDispatch } from "react-redux"
-import { actionTest } from "../../../../action"
+import { actionTests, actionModalAction, actionModalShow } from "../../../../action"
 
-const ControlPanelContainer = ({className}) => {    
-    const navigate = useNavigate()
+const ControlPanelContainer = ({ className }) => {
     const dispatch = useDispatch()
 
-    const handleClickStartTest = () => {    
-        fetch("http://localhost:3000")
-        .then((loaded) => loaded.json())
-        .then((loaded) => {
-            dispatch(actionTest(loaded))
-
-            navigate("/test")
-        })
+    const handleClickStartTest = () => {
+        fetch("http://localhost:3000/tests")
+            .then((loaded) => loaded.json())
+            .then((loaded) => {
+                dispatch(actionTests(loaded))
+                dispatch(actionModalShow(true))
+            })
     }
 
-    const handleClickEditTest = () => {}
+    const handleClickEditTest = () => {
+        fetch("http://localhost:3000/tests")
+            .then((loaded) => loaded.json())
+            .then((loaded) => {
+                dispatch(actionTests(loaded))
+                dispatch(actionModalShow(true))
+            })
+    }
 
     return (
         <div className={className}>
-            <Button onClick={handleClickStartTest} >Запустить тест</Button>
-            <Button>Редактировать тест</Button>
+            <Button onClick={handleClickStartTest}>Запустить тест</Button>
+            <Button onClick={handleClickEditTest}>Редактировать тест</Button>
         </div>
     )
 }
