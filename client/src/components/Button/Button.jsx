@@ -1,8 +1,9 @@
 import styled from "styled-components"
 
-const ButtonContainer = ({className, children, onClick}) => {
-    return <button className={className} onClick={onClick}>{children}</button>
+const ButtonContainer = ({className, children, onClick, disabled=""}) => {
+    return <button disabled={disabled} className={className} onClick={onClick}>{children}</button>
 }
 
 
-export const Button = styled(ButtonContainer)``
+export const Button = styled(ButtonContainer)`
+`

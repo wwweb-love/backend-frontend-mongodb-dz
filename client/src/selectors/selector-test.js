@@ -1,1 +1,1 @@
-export const selectorTest = ({test}) => test
+export const selectorTest = ({test}) => test.test

@@ -1,0 +1,1 @@
+export const fetchTests = () => fetch("http://localhost:3000/tests").then((loaded) => loaded.json())

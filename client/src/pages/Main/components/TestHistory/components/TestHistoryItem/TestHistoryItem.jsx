@@ -2,12 +2,13 @@ import styled from "styled-components";
 
 const TestHistoryItemContainer = ({
     className,
+    id,
     date_start_test,
     count_all_question,
     count_true_question,
 }) => {
     return (
-        <li className={className}>
+        <li key={id} className={className}>
             <div className="date-start">{date_start_test}</div>
             <div className="line-answer">
                 <div className="line-answer-true"></div>

@@ -1,0 +1,1 @@
+export const selectorModalAction = ({ modal }) => modal.modalAction

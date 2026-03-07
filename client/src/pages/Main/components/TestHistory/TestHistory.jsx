@@ -16,9 +16,10 @@ const TestHistoryContainer = ({ className }) => {
                         date_start_test,
                         count_all_question,
                         count_true_question,
-                    }) => (
+                    }, index) => (
                         <TestHistoryItem
-                            key={id}
+                            key={index}
+                            id={index}
                             date_start_test={date_start_test}
                             count_all_question={count_all_question}
                             count_true_question={count_true_question}
