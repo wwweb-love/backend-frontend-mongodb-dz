@@ -1,0 +1,1 @@
+export * from "./add-result-test-on-local-storage"

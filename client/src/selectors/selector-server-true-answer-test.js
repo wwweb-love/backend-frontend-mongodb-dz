@@ -1,0 +1,1 @@
+export const selectorServerTrueAnswerTest = ({ true_answer_test }) => true_answer_test.server_true_answer_test

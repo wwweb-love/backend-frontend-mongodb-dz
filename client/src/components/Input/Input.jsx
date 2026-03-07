@@ -1,6 +1,7 @@
 import styled from "styled-components"
 
 const InputContainer = ({className, value, onChange, ...props}) => {
+    
     return (
         <input className={className} type="text" value={value} onChange={onChange} />
     )

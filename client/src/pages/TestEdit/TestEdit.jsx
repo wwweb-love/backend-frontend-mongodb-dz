@@ -1,168 +1,150 @@
 import styled from "styled-components"
 import { useDispatch, useSelector } from "react-redux";
-import { selectorTest, selectTrueAnswerTest } from "../../selectors";
+import { selectorLocalTrueAnswerTest, selectorServerTrueAnswerTest, selectorTest } from "../../selectors";
 import { useNavigate, useParams } from "react-router";
-import { Button, Input } from "../../components";
+import { Button, Input, Loaded } from "../../components";
 import { useEffect, useRef, useState } from "react";
-import { actionTrueAnswerTest } from "../../action/action-true-answer-test";
+import { actionModalShow, actionServerTrueAnswerTest, actionTest } from "../../action";
+import { fetchSaveTest } from "../../api";
 
-const TestEditContainer = ({ className, indexTrueAnswerTest }) => {
-    const navgate = useNavigate()
-    const { id } = useParams()
-    const list_test = useSelector(selectorTest);
-    const true_answer_test = useSelector(selectTrueAnswerTest)
-    let test = null
-    list_test.forEach((element, index) => {
-        if (element._id == id) {
-            test = element
-        }
-    });
-
+const TestEditContainer = ({ className }) => {
     const dispatch = useDispatch()
+    const navigate = useNavigate()
 
+    const { id } = useParams()
 
-    const [stateTest, setStateTest] = useState(test)
-    const [showIndex, setShowIndex] = useState(null)
-    const [isEditing, setIsEditing] = useState(false)
+    const test = useSelector(selectorTest)
+    const server_true_answer_test = useSelector(selectorServerTrueAnswerTest)
 
-    const handleClickEditTest = (index) => {
-        setShowIndex(index)
-        setIsEditing(!isEditing)
-    }
+    const [testState, setTestState] = useState(test)
+    const [serverTrueAnswertTestState, setServerTrueAnswerTest] = useState(server_true_answer_test)
+    const [indexShowAnswer, setIndexShowIndexAnswer] = useState(null)
+    const [isLoading, setIsLoading] = useState(false)
 
-    const onChangeInput = (index, value, key, indexInput = 0) => {
-        const test = stateTest.test
-        if (key != "list_answer") {
-            test[index][key] = value
-        } else {
-            test[index][key][indexInput] = value
+    const handleClickEditQuestion = (index) => setIndexShowIndexAnswer(index)
+
+    const handleClickRemoveQuestion = (index) => {
+        const updateTestQuestion = testState.test
+        updateTestQuestion.splice(index, 1)
+
+        const updateTest = {
+            ...testState,
+            test: updateTestQuestion
         }
-        setStateTest({
-            ...stateTest,
-            test: [
-                ...test,
-            ]
-        })
+
+        setTestState(updateTest)
+        setIndexShowIndexAnswer(null)
     }
+    const handleClickAddAnswer = () => {
+        const updateTestQuestion = testState.test
 
-    const fetchSaveTest = () => {
-        console.log("trueAnswer", true_answer_test)
+        updateTestQuestion[indexShowAnswer].list_answer.push("Введите значение...")
 
-        fetch(`http://localhost:3000/test/${id}/edit`, {
-            method: "PUT",
-            headers: {
-                "Content-Type": "application/json;charset=utf-8"
-            },
-            body: JSON.stringify(stateTest)
-        })
+        const updateTest = {
+            ...testState,
+            test: updateTestQuestion
+        }
 
-
-        fetch(`http://localhost:3000/test/${id}/edit/true-answer`, {
-            method: "PUT",
-            headers: {
-                "Content-Type": "application/json;charset=utf-8"
-            },
-            body: JSON.stringify({
-                id_test: id,
-                true_answer_test: true_answer_test
-            })
-        }).then(load => navgate("/"))
+        setTestState(updateTest)
     }
+    const onChangeInputTitleQuestion = (value, indexQuestion) => {
+        const updateTestQuestion = testState.test
 
-    const addQuestionTest = (index) => {
-        const test = stateTest.test
-        test[index]["list_answer"].push("Введите вариант ответа")
+        updateTestQuestion[indexQuestion].title_question = value
 
-        setStateTest({
-            ...stateTest,
-            test: [
-                ...test,
-            ]
-        })
+        const updateTest = {
+            ...testState,
+            test: updateTestQuestion
+        }
+
+        setTestState(updateTest)
     }
+    const onChangeInputAnswer = (value, indexQuestion, indexAnswer) => {
+        const updateTestQuestion = testState.test
+        updateTestQuestion[indexQuestion].list_answer[indexAnswer] = value
 
-    const handleClickRemoveItemTest = (indexQuestion, indexAnswer) => {
-        const test = stateTest.test
-        test[indexQuestion]["list_answer"].splice(indexAnswer, 1)
+        const updateTest = {
+            ...testState,
+            test: updateTestQuestion
+        }
 
-        setStateTest({
-            ...stateTest,
-            test: [
-                ...test,
-            ]
-        })
+        setTestState(updateTest)
     }
+    const handleClickEditServerTrueAnswerTest = (indexQuestion, value) => {
+        const updateServerTrueAnswerTest = { ...serverTrueAnswertTestState }
 
+        updateServerTrueAnswerTest.true_answer[indexQuestion] = value
+        setServerTrueAnswerTest(updateServerTrueAnswerTest)
+    }
+    const handleClickRemoveAnswer = (indexAnswer) => {
+        const updateTestQuestion = testState.test
+        updateTestQuestion[indexShowAnswer].list_answer.splice(indexAnswer, 1)
+
+        const updateTest = {
+            ...testState,
+            test: updateTestQuestion
+        }
+
+        setTestState(updateTest)
+    }
     const addQuestionOnTest = () => {
-        const test = stateTest.test
-        test.push({
+        const updateTestQuestion = testState.test
+
+        const newQuestionOnTest = {
             title_question: "Введите вопрос...",
-            list_answer: ["Введите вариант ответа..."]
-        })
+            list_answer: ["Введите варианты ответов..."]
+        }
 
-        setStateTest({
-            ...stateTest,
-            test: [
-                ...test,
-            ]
+        updateTestQuestion.push(newQuestionOnTest)
+
+        const updateTest = {
+            ...testState,
+            test: updateTestQuestion
+        }
+
+        setTestState(updateTest)
+    }
+    const handleClickFetchSaveTest = async () => {
+        setIsLoading(true)
+        dispatch(actionTest(testState))
+        dispatch(actionServerTrueAnswerTest(serverTrueAnswertTestState))
+
+        await fetchSaveTest.fetchPutTest(id, testState)
+        await fetchSaveTest.fetchPutServerTrueAnswerTest(id, serverTrueAnswertTestState).then(loaded => {
+        
+            setIsLoading(false)
+            dispatch(actionModalShow(false))
+            navigate("/")
         })
     }
-
-    const removeQuestionOnTest = (index) => {
-        const test = stateTest.test
-
-        test.splice(index, 1)
-
-        setStateTest({
-            ...stateTest,
-            test: [
-                ...test,
-            ]
-        })
-    }
-
-    const handleClickSelectTrueAnswerTest = (indexQuestion, elem) => {
-        const state = true_answer_test
-        state[indexTrueAnswerTest].true_answer[indexQuestion] = elem
-        dispatch(actionTrueAnswerTest(true_answer_test))
-        // setTrueAnswerTest(tes)
-
-    }
-
-    // const isTrueAnswer = (indexQuestion, elem) => {
-    //     if (true_answer_test[indexTrueAnswerTest]['true_answer'][indexQuestion] == elem) return true
-    //     else false
-    // }
 
     return (
         <div className={className}>
-            <h2 className="test-id">Test - {stateTest._id}</h2>
-
-
+            <Button onClick={() => navigate(-1)}>Назад</Button>
+            <h2 className="test-id">Test - {testState._id}</h2>
 
             <div className="test-questions">
-                {stateTest.test.map((el, index) => {
+                {testState.test.map((element, index) => {
                     return (
                         <div key={index}>
                             <div className="block-show">
-                                {index == showIndex ? <span className="span-input">
-                                    <Input value={el.title_question} onChange={({ target }) => onChangeInput(index, target.value, "title_question")} />
-                                </span> : <h3>{index + 1}. {el.title_question}</h3>}
+                                {index == indexShowAnswer ? <span className="span-input">
+                                    <Input value={element.title_question} onChange={({ target }) => onChangeInputTitleQuestion(target.value, index)} />
+                                </span> : <h3>{index + 1}. {element.title_question}</h3>}
                                 <div className="btn-group-edit">
-                                    <Button onClick={() => handleClickEditTest(index)}>Изменить</Button>
-                                    <Button onClick={() => removeQuestionOnTest(index)}>Удалить</Button>
+                                    <Button onClick={() => handleClickEditQuestion(index)}>Изменить</Button>
+                                    <Button onClick={() => handleClickRemoveQuestion(index)}>Удалить</Button>
                                 </div>
                             </div>
 
-
-                            {showIndex == index && <div className="block-hidden">
-                                <Button onClick={() => addQuestionTest(index)}>Добавить вариант ответа</Button>
-                                {el.list_answer.map((elem, ind) => {
+                            {indexShowAnswer == index && <div className="block-hidden">
+                                <Button onClick={handleClickAddAnswer}>Добавить вариант ответа</Button>
+                                {element.list_answer.map((elem, ind) => {
                                     return (
                                         <div className="block-input-item" key={ind}>
-                                            <Input isTrueAnswer={true} value={elem} onChange={({ target }) => onChangeInput(index, target.value, "list_answer", ind)} />
-                                            <Button onClick={() => handleClickSelectTrueAnswerTest(index, elem)}>Выбрать как верный ответ</Button>
-                                            <Button onClick={() => handleClickRemoveItemTest(index, ind)}>Удалить</Button>
+                                            <Input isTrueAnswer={serverTrueAnswertTestState.true_answer[index] == elem} value={elem} onChange={({ target }) => onChangeInputAnswer(target.value, index, ind)} />
+                                            <Button onClick={() => handleClickEditServerTrueAnswerTest(index, elem)}>Выбрать как верный ответ</Button>
+                                            <Button onClick={() => handleClickRemoveAnswer(ind)}>Удалить</Button>
                                         </div>
                                     )
                                 })}
@@ -175,8 +157,9 @@ const TestEditContainer = ({ className, indexTrueAnswerTest }) => {
             </div>
 
             <div className="btn-group">
-                <Button onClick={fetchSaveTest}>Сохранить</Button>
+                <Button onClick={handleClickFetchSaveTest}>Сохранить</Button>
             </div>
+            {isLoading && <Loaded />}
         </div>
     )
 

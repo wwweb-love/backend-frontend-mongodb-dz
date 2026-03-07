@@ -1,5 +1,6 @@
 import { createStore, combineReducers, applyMiddleware } from "redux";
 import { reducerTest, reducerTrueAnswerTest, reducerModal, reducerPage } from "./reducers";
+// import { configureStore } from '@reduxjs/toolkit';
 
 const reducer = combineReducers({
     test: reducerTest,

@@ -1,0 +1,1 @@
+export const selectorLocalTrueAnswerTest = ({ true_answer_test }) => true_answer_test.local_true_answer_test

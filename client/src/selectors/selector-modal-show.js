@@ -1,0 +1,1 @@
+export const selectorModalShow = ({modal}) => modal.modalShow

@@ -1,15 +1,20 @@
 import styled from "styled-components"
 import { TestHistory, ControlPanel } from "./components"
-import { ModalAllTest } from "../../components"
-
+import { ModalTests } from "../../components"
+import { useSelector } from "react-redux"
+import { selectorModalShow } from "../../selectors"
 
 const MainContainer = ({className}) => {
+
+    const modalShow = useSelector(selectorModalShow)
+
+
     return (
         <div className={className}>
             <ControlPanel/>
             {sessionStorage.getItem("list_test_history") && <TestHistory />}
 
-            {/* {modalData.show && <ModalAllTest setIndexTrueAnswerTest={setIndexTrueAnswerTest} modalData={modalData} setModalData={setModalData}/>} */}
+            {modalShow && <ModalTests />}
         </div>
     )
 

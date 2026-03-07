@@ -1,33 +1,35 @@
 import styled from "styled-components"
 import { Button } from "../../../../components"
 import { useDispatch } from "react-redux"
-import { actionTests, actionModalAction, actionModalShow } from "../../../../action"
+import { actionTests, actionModalShow, actionModalAction } from "../../../../action"
+import { fetchTests } from "../../../../api"
+
 
 const ControlPanelContainer = ({ className }) => {
     const dispatch = useDispatch()
 
     const handleClickStartTest = () => {
-        fetch("http://localhost:3000/tests")
-            .then((loaded) => loaded.json())
+        fetchTests()
             .then((loaded) => {
                 dispatch(actionTests(loaded))
                 dispatch(actionModalShow(true))
+                dispatch(actionModalAction("start"))
             })
     }
 
     const handleClickEditTest = () => {
-        fetch("http://localhost:3000/tests")
-            .then((loaded) => loaded.json())
+        fetchTests()
             .then((loaded) => {
                 dispatch(actionTests(loaded))
                 dispatch(actionModalShow(true))
+                dispatch(actionModalAction("edit"))
             })
     }
 
     return (
         <div className={className}>
-            <Button onClick={handleClickStartTest}>Запустить тест</Button>
-            <Button onClick={handleClickEditTest}>Редактировать тест</Button>
+            <Button onClick={() => handleClickStartTest()}>Запустить тест</Button>
+            <Button onClick={() => handleClickEditTest()}>Редактировать тест</Button>
         </div>
     )
 }

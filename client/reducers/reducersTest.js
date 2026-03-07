@@ -12,6 +12,13 @@ export const reducerTest = (state = initialState, action) => {
                 tests: action.payload
             }
         }
+
+        case "SET_TEST": {
+            return {
+                ...state,
+                test: action.payload
+            }
+        }
         default: return state
     }
 }
